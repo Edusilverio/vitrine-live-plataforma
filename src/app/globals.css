@@ -1,0 +1,153 @@
+@import "tailwindcss";
+
+/* Tema escuro: classe .dark no <html> (definida antes da pintura em app/layout.tsx). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Paleta da Vitrine Live */
+@theme {
+  --font-sans: var(--font-jost), system-ui, "Segoe UI", sans-serif;
+
+  --color-online: #2b2f77;        /* Índigo: cor principal */
+  --color-online-700: #1e2157;
+  --color-online-600: #3a3f96;
+  --color-livestream: #ff7a59;    /* Turquesa Live Stream: destaque */
+  --color-livestream-600: #f2603d;
+  --color-baby: #e8e9f7;          /* Azul Baby */
+  --color-purple-baby: #d3d5ed;
+  --color-rosa-shop: #ff4399;
+  --color-rosa-chama: #8f1540;
+  --color-acai: #9b1868;
+  --color-vermelho-rec: #e30613;
+  --color-amarelo-store: #ffe9c0;
+  --color-amarelo-friend: #ffda73;
+
+  /* Superfícies e tintas da interface */
+  --color-fundo: #f6f6fa;
+  --color-superficie: #ffffff;
+  --color-borda: #e3e4ec;
+  --color-grade: #ebecf2;
+  --color-tinta: #1c1f33;
+  --color-tinta-2: #5d6075;
+  --color-tinta-3: #8c8fa3;
+
+  /* Status: nunca usados como cor de série */
+  --color-bom: #0a7d36;
+  --color-alerta: #b26b00;
+  --color-critico: #c62f30;
+
+  /* Séries categóricas (validadas: daltonismo e contraste, fundo branco) */
+  --color-serie-1: #00a88a;
+  --color-serie-2: #257de0;
+  --color-serie-3: #ff4399;
+  --color-serie-4: #e9a100;
+  --color-serie-outros: #bfc1cf;
+
+  /* Fundos de marca e realce (mudam no tema escuro) */
+  --color-marca: #2b2f77;         /* fundo Índigo com texto claro por cima */
+  --color-realce: #e8e9f7;        /* fundo suave de item ativo / aviso */
+  --color-eixo: #cfd1dc;
+  --color-vazio: #f2f2f6;         /* célula sem venda no mapa de horários */
+  --color-rampa-0: #e4e5f6;
+  --color-rampa-1: #b9bce9;
+  --color-rampa-2: #8389d6;
+  --color-rampa-3: #5157b3;
+  --color-rampa-4: #2b2f77;
+}
+
+/* Tema escuro: mesmas famílias de cor, passos escolhidos para fundo escuro.
+   Séries validadas contra #161829 (serie-4 escurecida para caber na faixa de luminosidade). */
+html.dark {
+  color-scheme: dark;
+  --color-fundo: #0e0f1c;
+  --color-superficie: #161829;
+  --color-borda: #2a2d47;
+  --color-grade: #212439;
+  --color-tinta: #e6e7f2;
+  --color-tinta-2: #aeb0c8;
+  --color-tinta-3: #8285a0;
+
+  --color-online: #a5a9f0;        /* texto, barras e bordas de marca: índigo clareado */
+  --color-online-600: #c3c6f6;
+  --color-online-700: #8a8fe6;
+  --color-marca: #23265a;
+  --color-realce: #262a55;
+  --color-eixo: #3c4060;
+  --color-vazio: #1c1e33;
+
+  --color-bom: #45d084;
+  --color-alerta: #f0aa3c;
+  --color-critico: #ff7a7a;
+
+  --color-serie-4: #cc8a00;
+  --color-serie-outros: #62657e;
+
+  /* Rampa sequencial invertida: no escuro, mais = mais claro */
+  --color-rampa-0: #222552;
+  --color-rampa-1: #2e3378;
+  --color-rampa-2: #414aa6;
+  --color-rampa-3: #6a72d2;
+  --color-rampa-4: #aeb3f7;
+}
+
+html, body { background: var(--color-fundo); color: var(--color-tinta); }
+body { -webkit-font-smoothing: antialiased; }
+
+.num { font-variant-numeric: tabular-nums; }
+
+/* Foco visível e consistente */
+:focus-visible { outline: 2px solid var(--color-online); outline-offset: 2px; border-radius: 6px; }
+
+/* Rolagem horizontal discreta em tabelas largas */
+.rolagem { overflow-x: auto; scrollbar-width: thin; }
+
+/* PDF (impressão do navegador): só o conteúdo, sem menu e controles, cartões sem quebrar no meio. */
+@page { size: A4 landscape; margin: 12mm; }
+@media print {
+  aside, header, .nao-imprimir, [role="dialog"] { display: none !important; }
+  html, body { background: #fff !important; }
+  main { padding: 0 !important; }
+  /* Seções podem quebrar entre páginas (senão um bloco alto empurra tudo e deixa página em branco);
+     o que não pode partir ao meio são os itens: KPI, gráfico, linha de tabela. */
+  section, .rounded-2xl { box-shadow: none !important; }
+  [data-exportar-kpi], .recharts-wrapper, svg, tr, figure { break-inside: avoid; }
+  h2, h3 { break-after: avoid; }
+  /* overflow-hidden torna o bloco indivisível na impressão do Chrome (grade de KPIs ia inteira p/ a outra página) */
+  .grid.overflow-hidden { overflow: visible !important; }
+  /* O Chrome não divide grid entre páginas: na impressão, grades de KPI viram flex-wrap (até 4 por linha) */
+  .grid:has(> [data-exportar-kpi]) { display: flex !important; flex-wrap: wrap; }
+  .grid:has(> [data-exportar-kpi]) > * { flex: 1 1 22%; min-width: 22%; }
+  .rolagem { overflow: visible !important; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  /* PDF sempre no tema claro, mesmo com o tema escuro ligado na tela. */
+  html.dark {
+    color-scheme: light;
+    --color-fundo: #f6f6fa; --color-superficie: #ffffff; --color-borda: #e3e4ec; --color-grade: #ebecf2;
+    --color-tinta: #1c1f33; --color-tinta-2: #5d6075; --color-tinta-3: #8c8fa3;
+    --color-online: #2b2f77; --color-online-600: #3a3f96; --color-online-700: #1e2157;
+    --color-marca: #2b2f77; --color-realce: #e8e9f7; --color-eixo: #cfd1dc; --color-vazio: #f2f2f6;
+    --color-bom: #0a7d36; --color-alerta: #b26b00; --color-critico: #c62f30;
+    --color-serie-4: #e9a100; --color-serie-outros: #bfc1cf;
+    --color-rampa-0: #e4e5f6; --color-rampa-1: #b9bce9; --color-rampa-2: #8389d6; --color-rampa-3: #5157b3; --color-rampa-4: #2b2f77;
+  }
+
+  /* Relatório da IA: documento de leitura (tipografia, títulos e tabelas da marca) */
+  .relatorio-ia { max-width: none !important; }
+  .relatorio-ia article { border: 0 !important; padding: 0 !important; background: #fff !important; border-radius: 0 !important; }
+  .relatorio-ia .md, .relatorio-ia .md p, .relatorio-ia .md-item, .relatorio-ia .md .text-sm { font-size: 10.5pt !important; line-height: 1.5; color: #2c403d; }
+  .relatorio-ia .md-h1 { font-size: 20pt !important; line-height: 1.2; color: #2b2f77; margin: 0 0 4pt; }
+  .relatorio-ia .md-h1 + p { color: #5d6075; margin-top: 0; }
+  .relatorio-ia .md-h2 { font-size: 14pt !important; color: #2b2f77; margin: 16pt 0 6pt; padding-bottom: 3pt; border-bottom: 1.5pt solid #ff7a59; }
+  .relatorio-ia .md-h3 { font-size: 11.5pt !important; color: #1c1f33; margin: 12pt 0 4pt; }
+  .relatorio-ia .md-h2, .relatorio-ia .md-h3 { break-after: avoid; page-break-after: avoid; }
+  .relatorio-ia .md p, .relatorio-ia .md-item { orphans: 3; widows: 3; }
+  .relatorio-ia .md-item { break-inside: avoid; }
+  .relatorio-ia .md-marca { color: #2b2f77; }
+  .relatorio-ia .md-tabela { overflow: visible !important; border-color: #d5e2df; border-radius: 4pt; }
+  .relatorio-ia .md-tabela table, .relatorio-ia .md-tabela td, .relatorio-ia .md-tabela th { font-size: 9pt !important; }
+  .relatorio-ia .md-tabela thead { display: table-header-group; background: #2b2f77 !important; color: #fff !important; }
+  .relatorio-ia .md-tabela thead th { color: #fff !important; }
+  .relatorio-ia .md-tabela tbody tr:nth-child(even) { background: #f3f7f6; }
+  .relatorio-ia .md-tabela td, .relatorio-ia .md-tabela th { padding: 4pt 6pt !important; }
+  .relatorio-ia .md-grafico { border-color: #d5e2df; break-inside: avoid; padding: 8pt; }
+  .relatorio-ia code { background: transparent !important; padding: 0 !important; font-family: inherit; }
+}
